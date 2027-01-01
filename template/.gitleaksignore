@@ -1,0 +1,10 @@
+# Reviewed gitleaks findings that are not secrets.
+#
+# Secret scanning is the secret-scan suite of the shared CI, listed in repo-index.toml.
+# This repo does not carry its own scanner, scanner config or scan workflow.
+#
+# Format: one gitleaks fingerprint per line, file:rule:line
+# Never list a whole path or a whole rule. Those are refused.
+# Every entry needs a one-line reason in a comment right above it.
+# This file is protected: only a ticket that names it may change it.
+# Real secrets are never listed here. They are removed from the repo and rotated.

@@ -1,0 +1,66 @@
+# master-repo repo index: the one per-repo settings file for the shared CI, read from main.
+[publish]
+github = "bee-hive-oss/master-repo"
+adopt = "d3e0ba2b20f6bc62c3a4174523906243302a94f5"
+
+[scoreboard]
+auto = false                      # no automatic SCOREBOARD.md rows
+
+[selection]
+# A change to any of these runs every suite.
+shared = ["repo-index.toml"]
+# A PR that changes only these runs the always suites and nothing else.
+docs = ["**/*.md", "docs/**", "LICENSE"]
+
+[env]
+CI = "true"
+
+# Secret scan: runs on every change, docs-only included.
+[[suites]]
+name = "secret-scan"
+always = true
+builtin = "secret-scan"
+
+# bootstrap.sh and its test.
+[[suites]]
+name = "bootstrap"
+run = "sh tests/test-bootstrap.sh"
+files = ["bootstrap.sh", "template/**", "tests/**"]
+
+# Template rules: no per-repo runner, machine name or dash can enter the template.
+[[suites]]
+name = "template-rules"
+run = "sh tests/test-template-rules.sh"
+files = ["template/**", "variants/**", "tests/**"]
+
+[[suites]]
+name = "repo-checks"
+always = true
+run = "python3 -W error -m unittest discover -s tests -p test_repo_checks.py -v"
+
+# [modules]: every tracked file maps to one of these paths or groups.
+[modules]
+"README.md" = "Overview of master-repo and its layout."
+"AGENTS.md" = "Rules for agents working on master-repo itself."
+"bootstrap.sh" = "Creates a new repo from template/. Entrypoint: bootstrap.sh"
+"Containerfile" = "Pinned check image Honeypot uses for master-repo."
+"repo-index.toml" = "CI suites, module map and coupled rules for master-repo."
+".forgejo/" = "Canonical ticket form, issue settings and pull request template."
+"docs/" = "Checklists for starting, adopting and publishing repos."
+"template/" = "Files copied into every new repo by bootstrap.sh."
+"variants/" = "Optional overlays for specific kinds of repos."
+"CODE_OF_CONDUCT.md" = "Code of conduct for master-repo contributors."
+"CONTRIBUTING.md" = "How to contribute to master-repo."
+"LICENSE" = "License for master-repo."
+"LICENSES/" = "Additional license texts."
+"LICENSING.md" = "Explanation of master-repo licensing."
+"SECURITY.md" = "How to report security issues in master-repo."
+"tests/" = "Tests run by the [[suites]] above."
+
+[[coupled]]
+files = [".forgejo/issue_template/ticket.yaml", "template/.forgejo/issue_template/ticket.yaml"]
+rule = "The canonical ticket form and the copy shipped to new repos keep the same five required sections."
+
+[[coupled]]
+files = ["repo-index.toml", "tests/test_repo_checks.py", "Containerfile"]
+rule = "The repo-checks suite, its test file and the tools installed in the check image change together so Honeypot can run every check offline."

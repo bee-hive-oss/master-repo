@@ -1,0 +1,33 @@
+# Secrets: never commit these.
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+id_*
+*.p12
+secrets/
+
+# Local state and caches.
+.cache/
+.DS_Store
+*.log
+*.tmp
+.idea/
+.vscode/
+
+# Language build output.
+node_modules/
+dist/
+build/
+target/
+__pycache__/
+*.pyc
+.venv/
+coverage/
+
+# Agent leftovers.
+.hive/
+*.orig
+*.rej

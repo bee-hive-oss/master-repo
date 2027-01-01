@@ -1,0 +1,61 @@
+# Repo index: the one per-repo settings file the shared CI and the runner read from main.
+# Copy this file into a new repo (bootstrap.sh does it) and replace REPO-NAME.
+# Having this file on main is what turns the repo on.
+#
+# Do not add a check runner, a check script or a workflow that runs tests.
+# The shared CI runs the suites listed here.
+
+[publish]
+# Public mirror of this Forgejo repo. Must be bee-hive-oss/<this repo's name>.
+# Set to false to keep the repo on Forgejo only.
+github = "bee-hive-oss/TOOL-NAME-rs"
+
+[scoreboard]
+# Port repos that keep a SCOREBOARD.md set this to true.
+auto = true
+
+[selection]
+# This repo only lists data. Changed-only selection is done by the shared CI;
+# the repo never selects suites itself.
+# A change to any of these runs every suite.
+shared = ["repo-index.toml", ".gitleaksignore"]
+# Doc-only paths: a PR that changes only these runs the always suites and nothing else.
+docs = ["**/*.md", "docs/**", "LICENSE"]
+
+[env]
+CI = "true"
+
+# Secret scan: runs on every change, docs-only included.
+[[suites]]
+name = "secret-scan"
+always = true
+builtin = "secret-scan"
+
+[[suites]]
+name = "clippy"
+run = "cargo clippy --all-targets -- -D warnings"
+files = ["src/**", "Cargo.toml", "Cargo.lock", "tests/**"]
+
+[[suites]]
+name = "cargo-test"
+run = "cargo test"
+files = ["src/**", "Cargo.toml", "Cargo.lock", "tests/**"]
+
+# Example suite. Each suite is a command plus the file globs it covers, nothing more.
+# [[suites]]
+# name = "unit"
+# run = "python -m unittest discover"
+# files = ["src/**", "tests/**"]
+#
+# Example setup step: runs before the suites when a matching file changes.
+# [[suites]]
+# name = "setup-install"
+# setup = true
+# run = "npm ci"
+# files = ["package.json", "package-lock.json"]
+
+# For repos listed on the public site.
+# [site]
+# description = "One sentence about what this repo does."
+# status = "in-progress"
+# category = "other"
